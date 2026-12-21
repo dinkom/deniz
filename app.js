@@ -1,6 +1,6 @@
 // Deniz — osobna aplikacija za turski vokabular (B2+), hrvatski prijevodi
 'use strict';
-const APP_V = '1.2';
+const APP_V = '1.3';
 
 /* ---------- lekcije ---------- */
 const DAYS = [];
@@ -79,13 +79,25 @@ if ('speechSynthesis' in window) {
   pickVoice();
   speechSynthesis.onvoiceschanged = () => { pickVoice(); const el = $('#vname'); if (el && el.textContent !== voiceNote()) el.textContent = voiceNote(); };
 }
+// iPhone/Safari: izgovor mora prvi put krenuti iz dodira, a speak() odmah nakon cancel() zna ostati nijem
+let ttsUnlocked = false;
+function unlockTTS() {
+  if (ttsUnlocked || !('speechSynthesis' in window)) return;
+  ttsUnlocked = true;
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'tr-TR'; speechSynthesis.speak(u); } catch (e) {}
+}
+['touchend', 'click'].forEach(ev => document.addEventListener(ev, unlockTTS, true));
 function say(text, rate) {
   if (!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(plain(text));
-  u.lang = 'tr-TR'; if (trVoice) try { u.voice = trVoice; } catch (e) {}
-  u.rate = rate || (st.set.slow ? 0.65 : 0.92);
-  speechSynthesis.speak(u);
+  const ss = speechSynthesis;
+  const go = () => {
+    const u = new SpeechSynthesisUtterance(plain(text));
+    u.lang = 'tr-TR'; if (trVoice) try { u.voice = trVoice; } catch (e) {}
+    u.rate = rate || (st.set.slow ? 0.65 : 0.92);
+    try { ss.resume(); } catch (e) {}
+    ss.speak(u);
+  };
+  if (ss.speaking || ss.pending) { ss.cancel(); setTimeout(go, 120); } else go();
 }
 
 /* ---------- prepoznavanje govora ---------- */
