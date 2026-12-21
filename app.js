@@ -1,6 +1,6 @@
 // Deniz — osobna aplikacija za turski vokabular (B2+), hrvatski prijevodi
 'use strict';
-const APP_V = '1.1';
+const APP_V = '1.2';
 
 /* ---------- lekcije ---------- */
 const DAYS = [];
@@ -68,15 +68,22 @@ const I = {
 /* ---------- glas ---------- */
 let trVoice = null;
 function pickVoice() {
-  const vs = speechSynthesis.getVoices().filter(v => /^tr/i.test(v.lang));
-  trVoice = vs.find(v => /google/i.test(v.name)) || vs[0] || null;
+  const all = speechSynthesis.getVoices();
+  if (!all.length) return; // Android ponekad privremeno vrati prazan popis: zadrži prethodni glas
+  const vs = all.filter(v => /^tr/i.test(v.lang.replace('_', '-')));
+  const v = vs.find(v => /google/i.test(v.name)) || vs[0] || null;
+  if (v || !trVoice) trVoice = v;
 }
-if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = () => { pickVoice(); if (view === 'set') render(); }; }
+const voiceNote = () => trVoice ? trVoice.name : 'Nije pronađen poseban turski glas. Koristit će se zadani glas sustava; ako ne zvuči turski, na telefonu: Postavke → Pretvaranje teksta u govor → instaliraj turski.';
+if ('speechSynthesis' in window) {
+  pickVoice();
+  speechSynthesis.onvoiceschanged = () => { pickVoice(); const el = $('#vname'); if (el && el.textContent !== voiceNote()) el.textContent = voiceNote(); };
+}
 function say(text, rate) {
   if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(plain(text));
-  u.lang = 'tr-TR'; if (trVoice) u.voice = trVoice;
+  u.lang = 'tr-TR'; if (trVoice) try { u.voice = trVoice; } catch (e) {}
   u.rate = rate || (st.set.slow ? 0.65 : 0.92);
   speechSynthesis.speak(u);
 }
@@ -365,7 +372,7 @@ function setView() {
     <div class="card">
       <div class="set"><div><b>Brzina izgovora</b></div>${seg('slow', 'Normalno', 'Sporo')}</div>
       <div class="set"><div><b>Automatski izgovor</b><div class="note">Riječ se izgovori čim se pojavi</div></div>${seg('auto', 'Da', 'Ne', true)}</div>
-      <div class="set"><div><b>Turski glas</b><div class="note">${trVoice ? esc(trVoice.name) : 'Nije pronađen. Na telefonu: Postavke → Pretvaranje teksta u govor → instaliraj turski.'}</div></div><button class="btn small ghost" data-a="test">Probaj</button></div>
+      <div class="set"><div><b>Turski glas</b><div class="note" id="vname">${esc(voiceNote())}</div></div><button class="btn small ghost" data-a="test">Probaj</button></div>
       <div class="set"><div><b>Mikrofon</b><div class="note">${SR ? 'Prepoznavanje govora je dostupno' : 'Nije podržano u ovom pregledniku (koristi Chrome)'}</div></div></div>
     </div>
     <div class="sec">Napredak</div>
