@@ -21,7 +21,7 @@ jobs:
       - name: Pripremi stranicu
         run: |
           mkdir _site
-          cp index.html app.js data.js sw.js manifest.json _site/
+          cp index.html app.js data.js sw.js manifest.json bg.jpg _site/
           python3 tools/icons.py _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
