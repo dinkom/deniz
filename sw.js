@@ -1,6 +1,6 @@
 // Deniz — service worker. Povećaj VERZIJU pri svakoj promjeni datoteka.
-const VERZIJA = 'deniz-v1';
-const FILES = ['./', 'index.html', 'app.js', 'data.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+const VERZIJA = 'deniz-v2';
+const FILES = ['./', 'index.html', 'app.js', 'data.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'bg.jpg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERZIJA).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('deniz-') && k !== VERZIJA).map(k => caches.delete(k)))).then(() => self.clients.claim()));

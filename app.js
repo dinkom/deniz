@@ -1,6 +1,6 @@
 // Deniz — osobna aplikacija za turski vokabular (B2+), hrvatski prijevodi
 'use strict';
-const APP_V = '1.0';
+const APP_V = '1.1';
 
 /* ---------- lekcije ---------- */
 const DAYS = [];
